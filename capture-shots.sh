@@ -9,7 +9,7 @@ mkdir -p screenshots /tmp/starshard-shots
 # Fail loudly if the dev server is down: a refused connection screenshots a
 # blank error page and the script must not silently ship it.
 curl -sf --max-time 3 http://localhost:8080/index.html > /dev/null || { echo "ERROR: dev server not up on :8080 — start: node serve.ts --port 8080" >&2; exit 1; }
-for spec in "1-cover.jpg:cover:1" "2-escalation.jpg:escalation:2" "3-combo.jpg:combo:3" "4-over.jpg:over:4"; do
+for spec in "1-cover.jpg:cover:1" "2-escalation.jpg:escalation:2" "3-codex.jpg:codex:3" "4-over.jpg:over:4"; do
   name="${spec%%:*}"; rest="${spec#*:}"; shot="${rest%%:*}"; seed="${rest##*:}"
   "$CHROME" --headless=new --disable-gpu --no-sandbox \
     --screenshot="/tmp/starshard-shots/$shot.png" --window-size=1280,720 --timeout=8000 \
@@ -32,7 +32,7 @@ def density(im):
             if max(abs(r-BG[0]), abs(g-BG[1]), abs(b-BG[2])) > 25:
                 n += 1
     return 100.0 * n / ((w//2) * (h//2))
-for name, shot in [('1-cover.jpg','cover'), ('2-escalation.jpg','escalation'), ('3-combo.jpg','combo'), ('4-over.jpg','over')]:
+for name, shot in [('1-cover.jpg','cover'), ('2-escalation.jpg','escalation'), ('3-codex.jpg','codex'), ('4-over.jpg','over')]:
     png = Image.open(f'/tmp/starshard-shots/{shot}.png').convert('RGB')
     out = f'screenshots/{name}'
     q = 88

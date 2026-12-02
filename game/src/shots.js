@@ -5,7 +5,7 @@
 // really looks like and the same seed always gives the same frame.
 import { FIELD, PLAYER, STEP } from './config.js';
 import { EVENT_OVER } from './world.js';
-import { SCREEN_OVER, SCREEN_PLAY } from './render.js';
+import { SCREEN_CODEX, SCREEN_OVER, SCREEN_PLAY } from './render.js';
 
 const COVER_SECONDS = 45;
 const ESCALATION_SECONDS = 110;
@@ -113,9 +113,16 @@ export function stageShot(name, world) {
     }
     return { screen: SCREEN_PLAY, best: world.state.score };
   }
+  if (name === 'codex') {
+    // Play into a busy mid-game field, then open the codex panel over it.
+    playFor(world, 75);
+    return { screen: SCREEN_CODEX, best: world.state.score };
+  }
   if (name === 'over') {
-    // Stand still and take it: the drones hunt the idle ship down. Then let
+    // Play a real game first so the end screen shows real numbers, then
+    // stand still and take it: the drones hunt the idle ship down. Then let
     // the hit flash fade and the explosion play out before the frame.
+    playFor(world, 60);
     const limit = Math.floor(OVER_LIMIT_SECONDS / STEP);
     for (let i = 0; i < limit; i += 1) {
       const events = world.step(STEP, { x: 0, y: 0 }, null, false);

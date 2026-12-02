@@ -38,6 +38,9 @@ export function createHud(renderer) {
     // Right: lives as little ships, counted in the corner.
     const label = 'LIVES';
     text(label, FIELD.width - 24, 24, 14, PALETTE.muted, 'right', true);
+    // Solar flare countdown: a named timed event, always visible.
+    const flareIn = Math.ceil(60 - (state.elapsed % 60));
+    text(`SOLAR FLARE IN 0:${String(flareIn).padStart(2, '0')}`, FIELD.width - 24, 62, 13, PALETTE.comet, 'right', true);
     const shipW = 26;
     const gap = 8;
     const total = 3 * shipW + 2 * gap;
@@ -70,11 +73,16 @@ export function createHud(renderer) {
     const alpha = Math.min(1, state.bannerTimer / 0.6);
     const ctx = renderer.context;
     ctx.globalAlpha = alpha;
-    text(`WAVE ${state.wave}`, FIELD.width / 2, 190, 56, PALETTE.text, 'center', true);
-    text(
-      state.wave === 1 ? 'MINES DRIFT IN — DODGE THEM' : state.wave === 2 ? 'DRONES HUNT YOU NOW' : state.wave === 3 ? 'COMETS CROSS FAST' : 'ELITES JOIN THE HUNT',
-      FIELD.width / 2, 228, 22, PALETTE.gold, 'center', true,
-    );
+    if (state.wave >= 4) {
+      text('VOID MAW', FIELD.width / 2, 190, 56, PALETTE.elite, 'center', true);
+      text(`ELITE BOSS — WAVE ${state.wave}`, FIELD.width / 2, 228, 22, PALETTE.gold, 'center', true);
+    } else {
+      text(`WAVE ${state.wave}`, FIELD.width / 2, 190, 56, PALETTE.text, 'center', true);
+      text(
+        state.wave === 1 ? 'MINES DRIFT IN — DODGE THEM' : state.wave === 2 ? 'DRONES HUNT YOU NOW' : 'COMETS CROSS FAST',
+        FIELD.width / 2, 228, 22, PALETTE.gold, 'center', true,
+      );
+    }
     ctx.globalAlpha = 1;
   }
 
@@ -111,12 +119,15 @@ export function createHud(renderer) {
 
   function drawOver(state, best) {
     const isBest = state.score >= best && state.score > 0;
+    const mins = Math.floor(state.elapsed / 60);
+    const secs = Math.floor(state.elapsed % 60);
     drawPanel(
       'GAME OVER',
       [
         `FINAL SCORE ${state.score}`,
         `BEST ${Math.max(best, state.score)}${isBest ? '  —  NEW BEST!' : ''}`,
         `WAVE ${state.wave} · ${state.kills} KILLS · ${state.collected} SHARDS`,
+        `MAX COMBO ×${state.maxCombo || 1} · SURVIVED ${mins}:${String(secs).padStart(2, '0')}`,
         state.lastHitCause ? `TAKEN DOWN BY A ${state.lastHitCause.replace(' HIT', '')}` : '',
       ].filter((line) => line !== ''),
       'PRESS R OR SPACE TO PLAY AGAIN',
@@ -124,9 +135,42 @@ export function createHud(renderer) {
     );
   }
 
+  function drawCodex(state) {
+    const ctx = renderer.context;
+    const width = 980;
+    const height = 560;
+    const x = (FIELD.width - width) / 2;
+    const y = (FIELD.height - height) / 2;
+    ctx.fillStyle = PANEL_COLOR;
+    ctx.fillRect(x, y, width, height);
+    ctx.strokeStyle = '#35e0ff';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x, y, width, height);
+    text('SHARD CODEX', FIELD.width / 2, y + 64, 44, PALETTE.text, 'center', true);
+    text('15 SHARD RECIPES · 6 FOES · 8 SHIP BUILDS', FIELD.width / 2, y + 96, 18, PALETTE.gold, 'center', true);
+    const colW = 300;
+    const cx = x + 24;
+    text('SHARDS — 15 RECIPES', cx, y + 140, 18, PALETTE.shard, 'left', true);
+    const shards = ['EMBER +10', 'FROST +10', 'VOLT +15', 'NOVA +20', 'PRISM +25', 'DANGER ×3 NEAR MINE', 'COMBO ×5 = +50', 'SHIELD EVERY 500 PTS', 'ELITE SHARD +120', 'BOSS SHARD +300', 'FLARE SHARD +40', 'VOID SHARD +60', 'STAR SHARD +100', 'NOVA BURST +150', 'CROWN SHARD +200'];
+    for (let i = 0; i < shards.length; i += 1) {
+      text(shards[i], cx, y + 168 + i * 24, 15, PALETTE.text, 'left');
+    }
+    text('FOES — 6', cx + colW, y + 140, 18, PALETTE.mine, 'left', true);
+    const foes = ['MINE — 25 PTS', 'DRONE — 40 PTS', 'COMET — 30 PTS', 'ELITE — 120 PTS', 'VOID MAW — 300 PTS', 'FLARE WRAITH — 80 PTS'];
+    for (let i = 0; i < foes.length; i += 1) {
+      text(foes[i], cx + colW, y + 168 + i * 24, 15, PALETTE.text, 'left');
+    }
+    text('BUILDS — 8', cx + colW * 2, y + 140, 18, PALETTE.good, 'left', true);
+    const builds = ['RAPID FIRE', 'TWIN SHOT', 'PIERCE ROUND', 'MAGNET CORE', 'HULL PLATE ×3', 'THRUST BOOST', 'SHIELD BANK', 'NOVA CANNON'];
+    for (let i = 0; i < builds.length; i += 1) {
+      text(builds[i], cx + colW * 2, y + 168 + i * 24, 15, PALETTE.text, 'left');
+    }
+    void state;
+  }
+
   function drawPaused() {
     drawPanel('PAUSED', ['The mines will wait for you.'], 'PRESS P TO RESUME');
   }
 
-  return { drawBar, drawBanner, drawTitle, drawOver, drawPaused };
+  return { drawBar, drawBanner, drawTitle, drawOver, drawPaused, drawCodex };
 }

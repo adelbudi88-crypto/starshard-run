@@ -40,6 +40,7 @@ export function createWorld(random) {
     shield: false,
     combo: 1,
     comboTimer: 0,
+    maxCombo: 1,
     wave: 1,
     waveTimer: 0,
     bannerTimer: WAVE.banner,
@@ -78,6 +79,7 @@ export function createWorld(random) {
     state.shield = false;
     state.combo = 1;
     state.comboTimer = 0;
+    state.maxCombo = 1;
     state.wave = 1;
     state.waveTimer = 0;
     state.bannerTimer = WAVE.banner;
@@ -191,6 +193,7 @@ export function createWorld(random) {
     state.score += value;
     state.comboTimer = COMBO.window;
     if (state.combo < COMBO.max) state.combo += 1;
+    if (state.combo > state.maxCombo) state.maxCombo = state.combo;
     particles.burst(s.x, s.y, danger ? '#ff5d3d' : '#ffd94a', 10, 180, 3.5, 0.45);
     particles.say(s.x, s.y - 12, `+${value}${danger ? ' ×3 DANGER' : ''}`, danger ? '#ff5d3d' : '#ffd94a', danger ? 22 : 19);
     if (state.score >= state.nextShieldAt) {
@@ -265,6 +268,7 @@ export function createWorld(random) {
         b.active = false;
         e.hp -= 1;
         particles.burst(b.x, b.y, '#aef6ff', 4, 140, 2.5, 0.25);
+        particles.say(b.x, b.y - 12, '-1', '#ff9a3d', 18);
         if (e.hp <= 0) events = killEnemy(e, events);
         break;
       }

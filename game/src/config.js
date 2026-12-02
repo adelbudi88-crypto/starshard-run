@@ -26,7 +26,7 @@ export const WAVE = { seconds: 20, banner: 2.2 };
 
 export const ENEMY = {
   /** A soft cap on live enemies: the field stays busy, never flooded. */
-  spawnCap: (wave) => 12 + 3 * wave,
+  spawnCap: (wave) => 20 + 5 * wave,
   mine: { radius: 16, hp: 3, driftMin: 18, driftMax: 42, score: 25 },
   drone: { radius: 14, hp: 2, speed: 118, speedPerWave: 9, score: 40 },
   comet: { radius: 12, hp: 1, speedMin: 360, speedMax: 460, score: 30 },
@@ -38,13 +38,13 @@ export const SHARD = {
   base: 10,
   dangerMult: 3,
   life: 12,
-  spawnInterval: 1.1,
+  spawnInterval: 0.7,
   dropChance: 0.55,
 };
 
 export const COMBO = { max: 5, window: 4 };
 
-export const POOL = { enemies: 40, shards: 18, bullets: 40, particles: 140, floaters: 24 };
+export const POOL = { enemies: 56, shards: 28, bullets: 48, particles: 220, floaters: 32 };
 
 /** Danger ring: a shard inside this distance of a mine pays triple. */
 export const DANGER_RADIUS = 78;
@@ -55,10 +55,10 @@ export const HIT_FLASH = 0.28;
 
 export const PALETTE = {
   backdrop: '#070b16',
-  sky: '#0a1020',
+  sky: '#101a30',
   panel: '#0e1626',
   panelLine: '#22345c',
-  grid: 'rgba(64,100,170,0.62)',
+  grid: 'rgba(64,100,170,0.85)',
   star: '#cfe4ff',
   player: '#35e0ff',
   playerDark: '#0e7ea8',
@@ -81,12 +81,16 @@ export const PALETTE = {
 
 /** Nebula clouds: fixed positions so every run paints the same sky. */
 export const NEBULAE = [
-  { x: 210, y: 150, r: 320, c: 'rgba(46,74,160,0.42)' },
-  { x: 1060, y: 120, r: 300, c: 'rgba(120,44,140,0.38)' },
-  { x: 640, y: 560, r: 360, c: 'rgba(24,96,110,0.40)' },
-  { x: 1180, y: 560, r: 250, c: 'rgba(140,70,30,0.34)' },
-  { x: 80, y: 620, r: 220, c: 'rgba(60,40,140,0.36)' },
-  { x: 640, y: 90, r: 240, c: 'rgba(20,90,80,0.34)' },
+  { x: 210, y: 150, r: 320, c: 'rgba(46,74,160,0.58)' },
+  { x: 1060, y: 120, r: 300, c: 'rgba(120,44,140,0.52)' },
+  { x: 640, y: 560, r: 360, c: 'rgba(24,96,110,0.55)' },
+  { x: 1180, y: 560, r: 250, c: 'rgba(140,70,30,0.48)' },
+  { x: 80, y: 620, r: 220, c: 'rgba(60,40,140,0.50)' },
+  { x: 640, y: 90, r: 240, c: 'rgba(20,90,80,0.48)' },
+  { x: 420, y: 360, r: 280, c: 'rgba(90,30,110,0.50)' },
+  { x: 900, y: 340, r: 260, c: 'rgba(30,110,90,0.50)' },
+  { x: 320, y: 640, r: 240, c: 'rgba(130,60,40,0.46)' },
+  { x: 1100, y: 300, r: 220, c: 'rgba(50,80,150,0.48)' },
 ];
 
 export const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';

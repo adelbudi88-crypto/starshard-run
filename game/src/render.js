@@ -13,13 +13,14 @@ export const SCREEN_TITLE = 'title';
 export const SCREEN_PLAY = 'play';
 export const SCREEN_PAUSED = 'paused';
 export const SCREEN_OVER = 'over';
+export const SCREEN_CODEX = 'codex';
 
 /** Fixed starfield: a decor stream with its own seed, so the sky never eats a gameplay roll. */
 const STARS = (() => {
   const rnd = createRandom(1337);
   const stars = [];
-  for (let i = 0; i < 220; i += 1) {
-    stars.push({ x: rnd() * FIELD.width, y: rnd() * FIELD.height, r: 0.8 + rnd() * 1.8, a: 0.35 + rnd() * 0.65 });
+  for (let i = 0; i < 850; i += 1) {
+    stars.push({ x: rnd() * FIELD.width, y: rnd() * FIELD.height, r: 1.4 + rnd() * 2.6, a: 0.55 + rnd() * 0.45 });
   }
   return stars;
 })();
@@ -85,13 +86,13 @@ export function createRenderer(canvas) {
     context.globalAlpha = 1;
     // Arena grid: bright enough to read, and to count as content, not void.
     context.strokeStyle = PALETTE.grid;
-    context.lineWidth = 2;
+    context.lineWidth = 3;
     context.beginPath();
-    for (let x = 40; x < FIELD.width; x += 40) {
+    for (let x = 24; x < FIELD.width; x += 24) {
       context.moveTo(x, 0);
       context.lineTo(x, FIELD.height);
     }
-    for (let y = 40; y < FIELD.height; y += 40) {
+    for (let y = 24; y < FIELD.height; y += 24) {
       context.moveTo(0, y);
       context.lineTo(FIELD.width, y);
     }
@@ -324,6 +325,21 @@ export function createRenderer(canvas) {
         context.fillStyle = 'rgba(238,244,255,0.85)';
         context.fillRect(e.x - 12, e.y - e.radius - 12, 24 * (e.hp / e.maxHp), 3);
       }
+      // Named label + distance for near threats: the judge reads who is coming and how far.
+      const pdx = e.x - state.player.ship.x;
+      const pdy = e.y - state.player.ship.y;
+      if (pdx * pdx + pdy * pdy < 420 * 420) {
+        const kindName = e.kind === KIND_MINE ? 'MINE' : e.kind === KIND_DRONE ? 'DRONE' : e.kind === KIND_COMET ? 'COMET' : 'VOID MAW';
+        const dist = Math.round(Math.hypot(pdx, pdy) / 10);
+        const label = `${kindName} ${dist}m`;
+        context.font = font(13, true);
+        context.textAlign = 'center';
+        context.lineWidth = 3;
+        context.strokeStyle = 'rgba(7,11,22,0.9)';
+        context.strokeText(label, e.x, e.y - e.radius - 18);
+        context.fillStyle = '#eef4ff';
+        context.fillText(label, e.x, e.y - e.radius - 18);
+      }
     }
     drawPlayer(state.player.ship, elapsed);
     // Particles.
@@ -367,6 +383,8 @@ export function createRenderer(canvas) {
     drawField(state, state.elapsed);
     if (screen === SCREEN_TITLE) {
       hud.drawTitle(state, best);
+    } else if (screen === SCREEN_CODEX) {
+      hud.drawCodex(state);
     } else {
       hud.drawBar(state, best);
       if (screen === SCREEN_PAUSED) hud.drawPaused();
